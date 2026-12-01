@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TM Unitrade – ระบบงานรวม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --sky:#e8f3ff; --sky2:#d6eaff; --blue:#3b8ced; --blue-d:#1f6fd1; --navy:#16365c;
+      --bg:#f4f9ff; --card:#ffffff; --ink:#1a2b40; --muted:#62748a; --line:#dce8f5;
+      --radius:14px; --shadow:0 1px 2px rgba(30,80,140,.04),0 2px 8px rgba(30,80,140,.07);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+         -webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+
+    /* ===== Top bar (ฟิกไว้ด้านบน) ===== */
+    .topbar{position:sticky;top:0;z-index:50;background:#ffffff;
+            backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
+            border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(30,80,140,.06)}
+    .topbar .in{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px}
+    .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,#6fb3ff,#2f80e4);color:#fff;
+          display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;letter-spacing:.5px;
+          box-shadow:0 4px 10px rgba(47,128,228,.28)}
+    .brand b{display:block;font-size:16px;font-weight:600;line-height:1.2;color:var(--navy)}
+    .brand span{font-size:12px;color:var(--muted)}
+    .clock{margin-left:auto;text-align:right;font-size:12px;color:var(--muted);line-height:1.35}
+    .clock b{display:block;color:var(--blue-d);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+
+    /* ===== Hero ===== */
+    .hero{background:linear-gradient(135deg,#cfe6ff 0%,#e6f2ff 55%,#f4f9ff 100%);color:var(--navy);padding:28px 0 74px;
+          border-bottom:1px solid #d3e6fb}
+    .hero .in{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+    .hero h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.2px}
+    .hero p{margin:6px 0 0;color:#4d6886;font-size:14px}
+    .stats{margin-left:auto;display:flex;gap:10px}
+    .stat{background:rgba(255,255,255,.75);border:1px solid #cfe2f8;border-radius:12px;padding:10px 16px;min-width:110px}
+    .stat b{display:block;font-size:22px;font-weight:700;color:var(--blue-d);font-variant-numeric:tabular-nums}
+    .stat span{font-size:12px;color:var(--muted)}
+
+    /* ===== Main ===== */
+    main{flex:1;max-width:1180px;width:100%;margin:-46px auto 0;padding:0 24px 40px}
+    .toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 24px rgba(30,80,140,.10);
+             padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .search{flex:1 1 280px;position:relative}
+    .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--blue)}
+    .search input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 42px;
+                  font:inherit;font-size:15px;color:var(--ink);background:#f8fbff;outline:none;transition:.15s}
+    .search input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(59,140,237,.18)}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);
+          font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+    .chip:hover{border-color:#b9d6f5;color:var(--blue-d);background:var(--sky)}
+    .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+    .chip i{font-style:normal;font-size:11px;opacity:.8}
+
+    .section{margin-top:28px}
+    .section-h{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+    .section-h .bar{width:4px;height:18px;border-radius:2px}
+    .section-h h2{margin:0;font-size:15px;font-weight:600;color:var(--navy)}
+    .section-h small{color:var(--muted);font-size:12px}
+    .section-h .rule{flex:1;height:1px;background:var(--line)}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+    .card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+          border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-decoration:none;color:inherit;
+          transition:transform .15s,box-shadow .15s,border-color .15s;min-height:150px;overflow:hidden}
+    .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c);opacity:0;transition:.15s}
+    .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(30,80,140,.14);border-color:#c6def7}
+    .card:hover::before{opacity:1}
+    .card .top{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+    .ico{flex:0 0 48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+         font-size:24px;background:var(--t)}
+    .name{font-size:16px;font-weight:600;line-height:1.35;color:var(--navy)}
+    .desc{margin-top:4px;font-size:13px;color:var(--muted);line-height:1.5}
+    .foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;
+          border-top:1px dashed var(--line);font-size:13px}
+    .badge{font-size:11.5px;font-weight:500;color:var(--c);background:var(--t);padding:3px 9px;border-radius:999px}
+    .go{color:var(--blue);font-weight:600;display:flex;align-items:center;gap:6px}
+    .go svg{transition:transform .15s}
+    .card:hover .go svg{transform:translateX(3px)}
+    .card.off{cursor:not-allowed;opacity:.6;box-shadow:none}
+    .card.off:hover{transform:none;border-color:var(--line)}
+    .card.off .go{color:#b45309}
+
+    .empty{text-align:center;color:var(--muted);padding:56px 10px}
+    .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+    .sk{background:linear-gradient(90deg,#e8f1fb 25%,#f6faff 50%,#e8f1fb 75%);background-size:200% 100%;
+        animation:sh 1.2s infinite;border-radius:var(--radius);height:150px}
+    @keyframes sh{to{background-position:-200% 0}}
+
+    footer{border-top:1px solid var(--line);background:#fff}
+    footer .in{max-width:1180px;margin:0 auto;padding:16px 24px;display:flex;justify-content:space-between;
+               color:var(--muted);font-size:12px;flex-wrap:wrap;gap:6px}
+
+    @media (max-width:640px){
+      .topbar .in,.hero .in,main,footer .in{padding-left:16px;padding-right:16px}
+      .clock span{display:none}
+      .hero h1{font-size:22px}
+      .stats{margin-left:0;width:100%}
+      .stat{flex:1;min-width:0}
+      .grid{grid-template-columns:1fr}
+      .card{min-height:0}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar"><div class="in">
+    <div class="logo">TMU</div>
+    <div class="brand"><b>บริษัท ที เอ็ม ยูนิเทรด จำกัด</b><span>TM Unitrade Co., Ltd.</span></div>
+    <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+  </div></div>
+
+  <section class="hero"><div class="in">
+    <div>
+      <h1 id="title">ระบบงานรวม</h1>
+      <p id="greet">เลือกระบบที่ต้องการใช้งาน</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sApps">–</b><span>ระบบทั้งหมด</span></div>
+      <div class="stat"><b id="sGroups">–</b><span>หมวดงาน</span></div>
+    </div>
+  </div></section>
+
+  <main>
+    <div class="toolbar">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="ค้นหาระบบ เช่น สต็อก, บิล, ใบเสนอราคา" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div id="list">
+      <div class="section"><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+    </div>
+  </main>
+
+  <footer><div class="in">
+    <span>© <span id="yr"></span> TM Unitrade Co., Ltd. · ใช้งานภายในบริษัท</span>
+    <span>กดที่การ์ดเพื่อเปิดระบบในแท็บใหม่</span>
+  </div></footer>
+
+<script>
+  // โทนสีประจำหมวด (วนใช้ตามลำดับหมวด)
+  const PALETTE = [
+    {c:'#2f80e4', t:'#e6f1fe'}, {c:'#0ea5b7', t:'#e3f6f8'}, {c:'#5b7cf0', t:'#ecf0fe'},
+    {c:'#2a9d8f', t:'#e5f5f2'}, {c:'#7a6ff0', t:'#efedfe'}, {c:'#3a9bdc', t:'#e7f3fb'}
+  ];
+  let APPS = [], GROUPS = [], ACTIVE = 'ทั้งหมด';
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const colorOf = g => PALETTE[Math.max(0, GROUPS.indexOf(g)) % PALETTE.length];
+  const ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  // นาฬิกา + คำทักทาย
+  function tick(){
+    const d = new Date();
+    document.getElementById('time').textContent = d.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('date').textContent = d.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    const h = d.getHours();
+    document.getElementById('greet').textContent =
+      (h<12?'สวัสดีตอนเช้า':h<17?'สวัสดีตอนบ่าย':'สวัสดีตอนเย็น') + ' · เลือกระบบที่ต้องการใช้งาน';
+  }
+  tick(); setInterval(tick, 30000);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  function renderChips(){
+    const all = ['ทั้งหมด', ...GROUPS];
+    document.getElementById('chips').innerHTML = all.map(g => {
+      const n = g==='ทั้งหมด' ? APPS.length : APPS.filter(a=>a.group===g).length;
+      return `<button class="chip ${g===ACTIVE?'on':''}" data-g="${esc(g)}">${esc(g)} <i>${n}</i></button>`;
+    }).join('');
+    document.querySelectorAll('.chip').forEach(b => b.onclick = () => { ACTIVE = b.dataset.g; renderChips(); render(); });
+  }
+
+  function card(a){
+    const col = colorOf(a.group);
+    const style = `--c:${col.c};--t:${col.t}`;
+    const body = `
+      <div class="top">
+        <div class="ico">${esc(a.icon)}</div>
+        <div><div class="name">${esc(a.name)}</div><div class="desc">${esc(a.desc || '—')}</div></div>
+      </div>
+      <div class="foot">
+        <span class="badge">${esc(a.group)}</span>
+        ${a.url ? `<span class="go">เปิดระบบ ${ARROW}</span>` : `<span class="go">ยังไม่ได้ใส่ลิงก์</span>`}
+      </div>`;
+    return a.url
+      ? `<a class="card" style="${style}" href="${esc(a.url)}" target="_blank" rel="noopener">${body}</a>`
+      : `<div class="card off" style="${style}">${body}</div>`;
+  }
+
+  function render(){
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const items = APPS.filter(a =>
+      (ACTIVE==='ทั้งหมด' || a.group===ACTIVE) &&
+      (!q || (a.name+' '+a.desc+' '+a.group).toLowerCase().includes(q)));
+    const box = document.getElementById('list');
+    if(!items.length){
+      box.innerHTML = '<div class="empty"><b>ไม่พบระบบที่ค้นหา</b>ลองพิมพ์คำอื่น หรือเลือกหมวด "ทั้งหมด"</div>';
+      return;
+    }
+    box.innerHTML = GROUPS.filter(g => items.some(a=>a.group===g)).map(g => {
+      const list = items.filter(a=>a.group===g);
+      return `<div class="section">
+        <div class="section-h"><span class="bar" style="background:${colorOf(g).c}"></span>
+          <h2>${esc(g)}</h2><small>${list.length} ระบบ</small><span class="rule"></span></div>
+        <div class="grid">${list.map(card).join('')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('q').addEventListener('input', render);
+
+  /* ====== แก้รายการระบบที่นี่ (เวอร์ชัน GitHub) ======
+     group = หมวด, name = ชื่อระบบ, desc = คำอธิบาย, icon = อีโมจิ, url = ลิงก์ Web App (เว้นว่าง = ยังไม่มีลิงก์) */
+  const APP_LIST = [
+    { group:'คลังสินค้า',  name:'GIFT STOCK CONTROL',            desc:'รับเข้า–เบิกจ่ายของสินค้า GIFT / พิมพ์ใบเบิกสินค้า', icon:'🎁',
+      url:'https://script.google.com/macros/s/AKfycbz1lBB4Pgnf0tXZ0VT_6y1nDE8QtPNq2vytNDJ_6TGAqW2d6_15_iRw6yMp2-OxqdTcLg/exec' },
+    { group:'งานขาย',     name:'เช็คสต็อค + จดออร์เดอร์',          desc:'เช็คสต็อคร้านค้าและจดออร์เดอร์รายร้าน (PJP / Call cards)', icon:'🛒',
+      url:'https://script.google.com/macros/s/AKfycbxIqO4GkR9HjkiJevvj9EKJFNAyRcgv52Xiz-LtnquylA8dHPbucfdbLFhl_0YmhaRYzQ/exec' },
+    { group:'งานขาย',     name:'ระบบสร้างใบเสนอราคาอัตโนมัติ',     desc:'สร้างใบเสนอราคาจาก Export2', icon:'📝',
+      url:'https://script.google.com/macros/s/AKfycbwKKLPYUxBno6YB-GFaeoJUV_cmisSSLVty-Yk597QDTZtKBNtKZm9HXlOtf65v4xR3/exec' },
+    { group:'บัญชี / บิล', name:'บันทึกบิลขายจาก PDF',            desc:'นำเข้า Invoice D-CODE ลง Data-2026 / ตรวจบิลซ้ำ / พิมพ์', icon:'📥',
+      url:'https://script.google.com/macros/s/AKfycbwZcLCGJNI62MCrN_Gbcl5ysUfzCstJ3zru-OLx7yWfcko8ATXZxahnXkhbQg6GWzHJfg/exec' },
+    { group:'บัญชี / บิล', name:'ระบบออกใบวางบิลลูกค้า',          desc:'ออกใบวางบิลให้ลูกค้า', icon:'🧾',
+      url:'https://script.google.com/macros/s/AKfycby4ohM3w-0KwgyrD-Nnxd3VkS7e0qVlfCtjpiK5BI25UvA3V9ypFIDIXLob8dFvFO7uqQ/exec' }
+  ];
+
+  APPS = APP_LIST;
+  GROUPS = [...new Set(APPS.map(a=>a.group))];
+  document.getElementById('sApps').textContent = APPS.length;
+  document.getElementById('sGroups').textContent = GROUPS.length;
+  renderChips(); render();
+</script>
+</body>
+</html>
